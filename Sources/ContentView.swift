@@ -2883,7 +2883,7 @@ struct ContentView: View {
         }
     }
 
-    private func syncTrafficLightInset() {
+    private func syncMinimalModeTabBarLeadingInset() {
         let inset: CGFloat = (isMinimalMode && !sidebarState.isVisible && !isFullScreen) ? 80 : 0
         tabManager.syncWorkspaceTabBarLeadingInset(inset)
     }
@@ -3216,7 +3216,7 @@ struct ContentView: View {
             syncSidebarSelectedWorkspaceIds()
             applyUITestSidebarSelectionIfNeeded(tabs: tabManager.tabs)
             updateTitlebarText()
-            syncTrafficLightInset()
+            syncMinimalModeTabBarLeadingInset()
 
             // Startup recovery (#399): if session restore or a race condition leaves the
             // view in a broken state (empty tabs, no selection, unmounted workspaces),
@@ -3651,7 +3651,7 @@ struct ContentView: View {
             isFullScreen = true
             setTitlebarControlsHidden(true, in: window)
             AppDelegate.shared?.fullscreenControlsViewModel = fullscreenControlsViewModel
-            syncTrafficLightInset()
+            syncMinimalModeTabBarLeadingInset()
         })
 
         view = AnyView(view.onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { notification in
@@ -3660,7 +3660,7 @@ struct ContentView: View {
             isFullScreen = false
             setTitlebarControlsHidden(false, in: window)
             AppDelegate.shared?.fullscreenControlsViewModel = nil
-            syncTrafficLightInset()
+            syncMinimalModeTabBarLeadingInset()
         })
 
         view = AnyView(view.onReceive(NotificationCenter.default.publisher(for: NSWindow.didResizeNotification)) { notification in
@@ -3694,7 +3694,7 @@ struct ContentView: View {
             }
             schedulePortalGeometrySynchronize()
             updateSidebarResizerBandState()
-            syncTrafficLightInset()
+            syncMinimalModeTabBarLeadingInset()
         })
 
         view = AnyView(view.onChange(of: fileExplorerState.isVisible) { isVisible in
@@ -3726,11 +3726,11 @@ struct ContentView: View {
             }
             schedulePortalGeometrySynchronize()
             updateSidebarResizerBandState()
-            syncTrafficLightInset()
+            syncMinimalModeTabBarLeadingInset()
         })
 
         view = AnyView(view.onChange(of: tabManager.tabs.map(\.id)) { _ in
-            syncTrafficLightInset()
+            syncMinimalModeTabBarLeadingInset()
         })
 
         view = AnyView(view.onChange(of: sidebarState.persistedWidth) { newValue in

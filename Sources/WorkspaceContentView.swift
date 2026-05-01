@@ -172,6 +172,7 @@ struct WorkspaceContentView: View {
     @State private var deferredThemeRefresh: DeferredThemeRefresh?
     @AppStorage(WorkspacePresentationModeSettings.modeKey)
     private var workspacePresentationMode = WorkspacePresentationModeSettings.defaultMode.rawValue
+    @AppStorage("sidebarSelectionColorHex") private var sidebarSelectionColorHex: String?
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var notificationStore: TerminalNotificationStore
 
@@ -323,6 +324,51 @@ struct WorkspaceContentView: View {
 
         bonsplitView
             .ignoresSafeArea(.container, edges: (isMinimalMode && !isFullScreen) ? .top : [])
+            .onAppear {
+                syncMinimalModeWorkspaceBadge()
+            }
+            .onChange(of: workspace.title) { _, _ in
+                syncMinimalModeWorkspaceBadge()
+            }
+            .onChange(of: isMinimalMode) { _, _ in
+                syncMinimalModeWorkspaceBadge()
+            }
+            .onChange(of: isFullScreen) { _, _ in
+                syncMinimalModeWorkspaceBadge()
+            }
+            .onChange(of: sidebarSelectionColorHex) { _, _ in
+                syncMinimalModeWorkspaceBadge()
+            }
+            .onChange(of: colorScheme) { _, _ in
+                syncMinimalModeWorkspaceBadge()
+            }
+    }
+
+    private func syncMinimalModeWorkspaceBadge() {
+        let title = workspace.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let nextTitle = (isMinimalMode && !isFullScreen && !title.isEmpty) ? title : nil
+        let accessibilityLabel = String(localized: "minimalMode.workspaceBadge.accessibilityLabel", defaultValue: "Current workspace")
+        let backgroundHex = sidebarSelectedWorkspaceBackgroundNSColor(
+            for: colorScheme,
+            sidebarSelectionColorHex: sidebarSelectionColorHex
+        ).hexString(includeAlpha: true)
+        let foregroundHex = sidebarSelectedWorkspaceForegroundNSColor(opacity: 1.0).hexString(includeAlpha: true)
+        var appearance = workspace.bonsplitController.configuration.appearance
+
+        guard appearance.minimalModeWorkspaceBadgeTitle != nextTitle ||
+            appearance.minimalModeWorkspaceBadgeAccessibilityLabel != accessibilityLabel ||
+            abs(appearance.minimalModeWorkspaceBadgeMaxWidth - 190) > 0.5 ||
+            appearance.minimalModeWorkspaceBadgeBackgroundHex != backgroundHex ||
+            appearance.minimalModeWorkspaceBadgeForegroundHex != foregroundHex else {
+            return
+        }
+
+        appearance.minimalModeWorkspaceBadgeTitle = nextTitle
+        appearance.minimalModeWorkspaceBadgeAccessibilityLabel = accessibilityLabel
+        appearance.minimalModeWorkspaceBadgeMaxWidth = 190
+        appearance.minimalModeWorkspaceBadgeBackgroundHex = backgroundHex
+        appearance.minimalModeWorkspaceBadgeForegroundHex = foregroundHex
+        workspace.bonsplitController.configuration.appearance = appearance
     }
 
     private func syncBonsplitNotificationBadges() {

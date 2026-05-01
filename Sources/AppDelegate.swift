@@ -6767,7 +6767,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         // at 0 — which is wrong in minimal mode with the sidebar collapsed, where the
         // native traffic lights need an 80pt reserved strip on the tab bar. Without
         // this seed, the first-frame layout can mispaint in the new window until
-        // ContentView.onAppear eventually runs syncTrafficLightInset (#2737).
+        // ContentView.onAppear eventually runs syncMinimalModeTabBarLeadingInset (#2737).
         let initialTabBarLeadingInset: CGFloat =
             (WorkspacePresentationModeSettings.isMinimal() && !sidebarState.isVisible)
                 ? 80
